@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function shortText(value) {
+      return value is string && value.size() <= 250;
+    }
+    function longText(value) {
+      return value is string && value.size() <= 4000;
+    }
+    function validPublic(data) {
+      return shortText(data.businessName) && data.businessName.size() > 0
+        && shortText(data.developerName) && data.developerName.size() > 0
+        && shortText(data.profession) && data.profession.size() > 0
+        && shortText(data.email) && data.email.size() > 0
+        && shortText(data.location) && shortText(data.specialization)
+        && longText(data.mission) && longText(data.about)
+        && data.services is list && data.services.size() <= 100
+        && data.technologies is list && data.technologies.size() <= 100
+        && shortText(data.headline)
+        && data.photoUrl is string && data.photoUrl.size() <= 2000
+        && longText(data.projects) && longText(data.testimonials) && longText(data.faqs)
+        && data.updatedAt == request.time;
+    }
+    match /businessProfiles/{uid} {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly([
+          'businessName', 'developerName', 'profession', 'email', 'phone',
+          'location', 'specialization', 'mission', 'about', 'targetClients',
+          'services', 'technologies', 'headline', 'photoUrl', 'projects',
+          'testimonials', 'faqs', 'updatedAt'
+        ])
+        && validPublic(request.resource.data)
+        && shortText(request.resource.data.phone)
+        && shortText(request.resource.data.targetClients);
+    }
+    match /publicProfiles/{uid} {
+      allow get: if true;
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly([
+          'businessName', 'developerName', 'profession', 'email',
+          'location', 'specialization', 'mission', 'about', 'services',
+          'technologies', 'headline', 'photoUrl', 'projects',
+          'testimonials', 'faqs', 'updatedAt'
+        ])
+        && validPublic(request.resource.data);
+      allow delete: if owner(uid);
+    }
+  }
+}
