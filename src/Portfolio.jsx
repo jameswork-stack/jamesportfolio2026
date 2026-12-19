@@ -154,8 +154,8 @@ const mobileMenuRef = useRef(null);
   const emailLink = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "mailto:" + encodeURIComponent(email).replace(/%40/g, "@") : "";
   const sections = [
   ["Services", services.length, "services"],
-  ["Projects", projects.length, "projects"],
   ["Clients", true, "clients"],
+  ["Projects", projects.length, "projects"],
   ["Security", true, "security"],
   ["Process", true, "process"],
   ["About", true, "about"],
@@ -471,6 +471,10 @@ useEffect(() => {
         <div className="section-heading"><div><p className="eyebrow">WHAT I DO</p><h2>Solutions for your business</h2></div><p className="muted">Development services tailored to your needs.</p></div>
         <div className="service-grid">{services.map((service,i) => <article className="service-card" key={i}><div className="service-icon" aria-hidden="true">{["</>","▤","▱","⌘","↻"][i%5]}</div><h3>{service}</h3></article>)}</div>
       </section>}
+
+      {/* Client Portfolio */}
+      <Clients />
+
       {projects.length > 0 && (
   <section id="projects" className="section">
 
@@ -544,7 +548,6 @@ useEffect(() => {
 )}
 
 
-      <Clients />
       <DataSecurity />
       <DevelopmentProcess />
       <section id="about" className="section about-grid">
