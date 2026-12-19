@@ -7,6 +7,7 @@ import DevelopmentProcess from "./DevelopmentProcess";
 import Contact from "./Contact";
 import ChatWidget from "./ChatWidget";
 import ScrollToTop from "./ScrollToTop";
+import PosDemo from "./PosDemo";
 
 import {
   ShoppingCart,
@@ -146,6 +147,55 @@ function ProjectIcon({ title }) {
   );
 }
 
+// One duration controls both the transition and the CSS progress animation.
+const POS_DEMO_DELAY_MS = 2000;
+
+function PosDemoLoading({ setPhase }) {
+  const loaderRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = loaderRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+
+    const timer = setTimeout(() => {
+      // Release the native modal before mounting the POS modal.
+      if (dialog?.open) dialog.close();
+      setPhase("open");
+    }, POS_DEMO_DELAY_MS);
+
+    return () => {
+      clearTimeout(timer);
+      if (dialog?.open) dialog.close();
+    };
+  }, [setPhase]);
+
+  return (
+    <dialog
+      ref={loaderRef}
+      className="pos-demo-loader"
+      style={{ "--pos-demo-loader-duration": `${POS_DEMO_DELAY_MS}ms` }}
+      aria-labelledby="pos-demo-loader-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (loaderRef.current?.open) loaderRef.current.close();
+        setPhase("closed");
+      }}
+    >
+      <div className="pos-demo-loader-content" role="status" aria-live="polite">
+        <div className="pos-demo-loader-visual" aria-hidden="true">
+          <div className="pos-demo-loader-ring" />
+          <ShoppingCart size={28} strokeWidth={1.7} />
+        </div>
+        <h2 id="pos-demo-loader-title">Opening POS Demo</h2>
+        <p>Please wait a moment...</p>
+        <div className="pos-demo-loader-progress" aria-hidden="true">
+          <span />
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export default function Portfolio({
   profile,
   demo,
@@ -154,6 +204,28 @@ export default function Portfolio({
 }) {
   const [showAllProjects, setShowAllProjects] =
   useState(false);
+  // A single phase prevents the loader and POS from existing at the same time.
+  const [posDemoPhase, setPosDemoPhase] = useState("closed");
+  const posDemoOpen = posDemoPhase === "open";
+  const posDemoLoading = posDemoPhase === "loading";
+  const posDemoTriggerRef = useRef(null);
+
+  useEffect(() => {
+    if (loading || unavailable) {
+      setPosDemoPhase("closed");
+    }
+  }, [loading, unavailable]);
+
+  function openPosDemo() {
+    if (!loading && !unavailable) {
+      setPosDemoPhase((phase) => phase === "closed" ? "loading" : phase);
+    }
+  }
+
+  function closePosDemo() {
+    setPosDemoPhase("closed");
+    requestAnimationFrame(() => posDemoTriggerRef.current?.focus({ preventScroll: true }));
+  }
   const name = textValue(profile.developerName, "Developer");
   const brand = textValue(profile.businessName, "Freelance Studio");
   const services = listValue(profile.services);
@@ -529,6 +601,24 @@ useEffect(() => {
           <div className="project-copy">
             <h3>{title}</h3>
             <p>{detail}</p>
+
+            {/^(point of sale( system)?|pos( system)?)$/i.test(title.trim()) ? (
+              <button
+                type="button"
+                className="portfolio-demo-link"
+                aria-haspopup="dialog"
+                aria-busy={posDemoLoading}
+                disabled={posDemoLoading || posDemoOpen}
+                ref={posDemoTriggerRef}
+                onClick={openPosDemo}
+              >
+                {posDemoLoading ? "Opening Demo..." : <>Try Demo <span aria-hidden="true">↗</span></>}
+              </button>
+            ) : (
+              <button type="button" className="portfolio-demo-link" disabled>
+                Demo coming soon
+              </button>
+            )}
           </div>
 
         </article>
@@ -590,6 +680,11 @@ useEffect(() => {
   <>
     <ScrollToTop />
     <ChatWidget />
+    {posDemoLoading ? (
+      <PosDemoLoading setPhase={setPosDemoPhase} />
+    ) : posDemoOpen ? (
+      <PosDemo onClose={closePosDemo} />
+    ) : null}
   </>
 )}
   </div>;
