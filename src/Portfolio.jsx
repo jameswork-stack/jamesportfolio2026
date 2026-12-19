@@ -101,30 +101,47 @@ function Portrait() {
   );
 }
 
+// Pick colors by service meaning, rather than the order of Firestore entries.
+function serviceIconTone(service) {
+  const title = String(service).toLowerCase();
+
+  if (/security|privacy|backup|firewall/.test(title)) return "green";
+  if (/database|firestore|firebase|backend|integration|api|cloud/.test(title)) return "violet";
+  if (/point of sale|\bpos\b|sales|payment|e-commerce|ecommerce/.test(title)) return "green";
+  if (/inventory|stock|retail/.test(title)) return "amber";
+  if (/booking|reservation|schedule/.test(title)) return "violet";
+  if (/attendance|timekeep|time keep/.test(title)) return "orange";
+  if (/network|membership|referral/.test(title)) return "pink";
+  if (/maintenance|support|repair|update/.test(title)) return "amber";
+  if (/ui\s*\/?\s*ux|design/.test(title)) return "pink";
+  if (/mobile|android|ios|cross.platform/.test(title)) return "violet";
+  if (/desktop|offline|windows/.test(title)) return "blue";
+  if (/business|dashboard|management|analytics|report/.test(title)) return "green";
+  if (/web|website|application|software|development/.test(title)) return "cyan";
+
+  return "slate";
+}
+
 function ProjectIcon({ title }) {
-
   const projectIcons = {
-    "Point of Sale System": ShoppingCart,
-
-    "Inventory Management System": Package,
-
-    "Business Dashboard": LayoutDashboard,
-
-    "Booking Management System": CalendarDays,
-
-    "Timekeeping System": Clock,
-
-    "Networking & Membership System": Network,
+    "Point of Sale System": [ShoppingCart, "green"],
+    "Inventory Management System": [Package, "amber"],
+    "Inventory Management": [Package, "amber"],
+    "Business Dashboard": [LayoutDashboard, "cyan"],
+    "Booking Management System": [CalendarDays, "violet"],
+    "Timekeeping System": [Clock, "orange"],
+    "Networking & Membership System": [Network, "pink"],
   };
 
-  const Icon = projectIcons[title] || Code;
+  const normalizedTitle = String(title).trim().toLowerCase();
+  const match = Object.entries(projectIcons).find(
+    ([name]) => name.toLowerCase() === normalizedTitle
+  );
+  const [Icon, tone] = match?.[1] || [Code, serviceIconTone(title)];
 
   return (
-    <div className="project-icon-container">
-      <Icon
-        size={42}
-        strokeWidth={1.5}
-      />
+    <div className="project-icon-container" data-icon-tone={tone}>
+      <Icon size={42} strokeWidth={1.5} />
     </div>
   );
 }
@@ -469,7 +486,7 @@ useEffect(() => {
       </section>
       {services.length > 0 && <section id="services" className="section">
         <div className="section-heading"><div><p className="eyebrow">WHAT I DO</p><h2>Solutions for your business</h2></div><p className="muted">Development services tailored to your needs.</p></div>
-        <div className="service-grid">{services.map((service,i) => <article className="service-card" key={i}><div className="service-icon" aria-hidden="true">{["</>","▤","▱","⌘","↻"][i%5]}</div><h3>{service}</h3></article>)}</div>
+        <div className="service-grid">{services.map((service,i) => <article className="service-card" key={i}><div className="service-icon" data-icon-tone={serviceIconTone(service)} aria-hidden="true">{["</>","▤","▱","⌘","↻"][i%5]}</div><h3>{service}</h3></article>)}</div>
       </section>}
 
       {/* Client Portfolio */}

@@ -3399,3 +3399,81 @@ body:has(.mobile-sidebar[open]) {
     object-position: center 40%;
   }
 }
+
+/* ==================================================
+   Semantic icon colors: light accents on the dark theme
+   ================================================== */
+
+[data-icon-tone="green"] { --icon-accent: #4ade80; }
+[data-icon-tone="amber"] { --icon-accent: #fbbf24; }
+[data-icon-tone="cyan"] { --icon-accent: #22d3ee; }
+[data-icon-tone="violet"] { --icon-accent: #c4a0ff; }
+[data-icon-tone="orange"] { --icon-accent: #fb923c; }
+[data-icon-tone="pink"] { --icon-accent: #f472b6; }
+[data-icon-tone="blue"] { --icon-accent: #82b4ff; }
+[data-icon-tone="slate"] { --icon-accent: #cbd5e1; }
+
+/* The security and contact components retain their existing markup. */
+.security-icon { --icon-accent: #4ade80; }
+.contact-icon { --icon-accent: #22d3ee; }
+
+.security-icon:has(svg:is(.lucide-database, .lucide-hard-drive, .lucide-server, .lucide-save, .lucide-cloud-download, .lucide-cloud-upload)) {
+  --icon-accent: #fbbf24;
+}
+.security-icon:has(svg:is(.lucide-lock, .lucide-lock-keyhole, .lucide-key, .lucide-key-round, .lucide-user-lock, .lucide-fingerprint)) {
+  --icon-accent: #c4a0ff;
+}
+.security-icon:has(svg:is(.lucide-flame, .lucide-shield-alert)) {
+  --icon-accent: #fb923c;
+}
+.security-icon:has(svg:is(.lucide-activity, .lucide-monitor, .lucide-monitor-check, .lucide-headset, .lucide-clock)) {
+  --icon-accent: #22d3ee;
+}
+.contact-icon:has(svg:is(.lucide-phone, .lucide-phone-call, .lucide-message-circle)) {
+  --icon-accent: #4ade80;
+}
+.contact-icon:has(svg:is(.lucide-map-pin, .lucide-map)) {
+  --icon-accent: #fb923c;
+}
+.contact-icon:has(svg:is(.lucide-clock, .lucide-calendar, .lucide-calendar-days)) {
+  --icon-accent: #fbbf24;
+}
+
+/* Only icon surfaces and strokes change; card sizes stay the same. */
+.service-icon,
+.project-icon-container,
+.security-icon,
+.contact-icon {
+  color: var(--icon-accent, #82b4ff);
+  border-color: color-mix(in srgb, var(--icon-accent, #82b4ff) 35%, #243a56);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--icon-accent, #82b4ff) 17%, #131e2c),
+    #101823
+  );
+}
+
+.project-icon-container {
+  box-shadow: 0 0 25px color-mix(in srgb, var(--icon-accent, #82b4ff) 16%, transparent);
+}
+
+.project-card:hover .project-icon-container {
+  color: var(--icon-accent, #82b4ff);
+  box-shadow: 0 0 35px color-mix(in srgb, var(--icon-accent, #82b4ff) 30%, transparent);
+}
+
+/* Mobile sidebar icon colors follow their section. */
+.mobile-navigation a[href="#home"] { --icon-accent: #cbd5e1; }
+.mobile-navigation a[href="#services"] { --icon-accent: #22d3ee; }
+.mobile-navigation a[href="#clients"] { --icon-accent: #f472b6; }
+.mobile-navigation a[href="#projects"] { --icon-accent: #c4a0ff; }
+.mobile-navigation a[href="#security"] { --icon-accent: #4ade80; }
+.mobile-navigation a[href="#process"] { --icon-accent: #fb923c; }
+.mobile-navigation a[href="#about"] { --icon-accent: #82b4ff; }
+.mobile-navigation a[href="#testimonials"] { --icon-accent: #fbbf24; }
+.mobile-navigation a[href="#faq"] { --icon-accent: #c4a0ff; }
+.mobile-navigation a[href="#contact"] { --icon-accent: #22d3ee; }
+
+.mobile-navigation a svg {
+  color: var(--icon-accent, #82b4ff);
+}
