@@ -3589,3 +3589,29 @@ html:has(.pos-demo-loader[open]) { overflow: hidden; }
   }
   .pos-demo-loader-progress span { transform: scaleX(1); }
 }
+/* Project card layout */
+.project-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Expand the content to fill the available space */
+.project-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Space between description and button */
+.project-copy p {
+  margin-bottom: 20px;
+}
+
+/* Bottom center demo button */
+.portfolio .project-copy .portfolio-demo-link {
+  margin-top: auto;
+  margin-left: auto;
+  margin-right: auto;
+  align-self: center;
+  width: fit-content;
+}

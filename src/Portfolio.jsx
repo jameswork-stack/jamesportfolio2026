@@ -8,6 +8,7 @@ import Contact from "./Contact";
 import ChatWidget from "./ChatWidget";
 import ScrollToTop from "./ScrollToTop";
 import PosDemo from "./PosDemo";
+import InventoryDemo from "./InventoryDemo";
 
 import {
   ShoppingCart,
@@ -148,9 +149,17 @@ function ProjectIcon({ title }) {
 }
 
 // One duration controls both the transition and the CSS progress animation.
-const POS_DEMO_DELAY_MS = 2000;
+const PROJECT_DEMO_DELAY_MS = 2000;
 
-function PosDemoLoading({ setPhase }) {
+function getProjectDemo(title) {
+  const normalized = String(title).trim();
+  if (/^(point of sale( system)?|pos( system)?)$/i.test(normalized)) return "pos";
+  if (/^inventory manage(?:ment)?(?: system)?$/i.test(normalized)) return "inventory";
+  return null;
+}
+
+function ProjectDemoLoading({ kind, setDemoState, onCancel }) {
+  const Icon = kind === "inventory" ? Package : ShoppingCart;
   const loaderRef = useRef(null);
 
   useEffect(() => {
@@ -160,33 +169,33 @@ function PosDemoLoading({ setPhase }) {
     const timer = setTimeout(() => {
       // Release the native modal before mounting the POS modal.
       if (dialog?.open) dialog.close();
-      setPhase("open");
-    }, POS_DEMO_DELAY_MS);
+      setDemoState((state) => state.kind === kind && state.phase === "loading" ? { kind, phase: "open" } : state);
+    }, PROJECT_DEMO_DELAY_MS);
 
     return () => {
       clearTimeout(timer);
       if (dialog?.open) dialog.close();
     };
-  }, [setPhase]);
+  }, [kind, setDemoState]);
 
   return (
     <dialog
       ref={loaderRef}
       className="pos-demo-loader"
-      style={{ "--pos-demo-loader-duration": `${POS_DEMO_DELAY_MS}ms` }}
+      style={{ "--pos-demo-loader-duration": `${PROJECT_DEMO_DELAY_MS}ms` }}
       aria-labelledby="pos-demo-loader-title"
       onCancel={(event) => {
         event.preventDefault();
         if (loaderRef.current?.open) loaderRef.current.close();
-        setPhase("closed");
+        onCancel();
       }}
     >
       <div className="pos-demo-loader-content" role="status" aria-live="polite">
         <div className="pos-demo-loader-visual" aria-hidden="true">
           <div className="pos-demo-loader-ring" />
-          <ShoppingCart size={28} strokeWidth={1.7} />
+          <Icon size={28} strokeWidth={1.7} />
         </div>
-        <h2 id="pos-demo-loader-title">Opening POS Demo</h2>
+        <h2 id="pos-demo-loader-title">{kind === "inventory" ? "Opening Inventory Demo" : "Opening POS Demo"}</h2>
         <p>Please wait a moment...</p>
         <div className="pos-demo-loader-progress" aria-hidden="true">
           <span />
@@ -204,27 +213,25 @@ export default function Portfolio({
 }) {
   const [showAllProjects, setShowAllProjects] =
   useState(false);
-  // A single phase prevents the loader and POS from existing at the same time.
-  const [posDemoPhase, setPosDemoPhase] = useState("closed");
-  const posDemoOpen = posDemoPhase === "open";
-  const posDemoLoading = posDemoPhase === "loading";
-  const posDemoTriggerRef = useRef(null);
+  // One active project demo at a time; share the existing opening animation.
+  const [demoState, setDemoState] = useState({ kind: null, phase: "closed" });
+  const demoTriggerRef = useRef(null);
 
   useEffect(() => {
     if (loading || unavailable) {
-      setPosDemoPhase("closed");
+      setDemoState({ kind: null, phase: "closed" });
     }
   }, [loading, unavailable]);
 
-  function openPosDemo() {
-    if (!loading && !unavailable) {
-      setPosDemoPhase((phase) => phase === "closed" ? "loading" : phase);
-    }
+  function openProjectDemo(kind, event) {
+    if (loading || unavailable || demoState.phase !== "closed") return;
+    demoTriggerRef.current = event.currentTarget;
+    setDemoState({ kind, phase: "loading" });
   }
 
-  function closePosDemo() {
-    setPosDemoPhase("closed");
-    requestAnimationFrame(() => posDemoTriggerRef.current?.focus({ preventScroll: true }));
+  function closeProjectDemo() {
+    setDemoState({ kind: null, phase: "closed" });
+    requestAnimationFrame(() => demoTriggerRef.current?.focus({ preventScroll: true }));
   }
   const name = textValue(profile.developerName, "Developer");
   const brand = textValue(profile.businessName, "Freelance Studio");
@@ -584,8 +591,11 @@ useEffect(() => {
       {(showAllProjects
         ? projects
         : projects.slice(0, 3)
-      ).map(([title, detail], i) => (
+      ).map(([title, detail], i) => {
+        const demoKind = getProjectDemo(title);
+        const opening = demoState.kind === demoKind && demoState.phase === "loading";
 
+        return (
         <article
           className="project-card"
           key={i}
@@ -602,17 +612,16 @@ useEffect(() => {
             <h3>{title}</h3>
             <p>{detail}</p>
 
-            {/^(point of sale( system)?|pos( system)?)$/i.test(title.trim()) ? (
+            {demoKind ? (
               <button
                 type="button"
                 className="portfolio-demo-link"
                 aria-haspopup="dialog"
-                aria-busy={posDemoLoading}
-                disabled={posDemoLoading || posDemoOpen}
-                ref={posDemoTriggerRef}
-                onClick={openPosDemo}
+                aria-busy={opening}
+                disabled={demoState.phase !== "closed"}
+                onClick={(event) => openProjectDemo(demoKind, event)}
               >
-                {posDemoLoading ? "Opening Demo..." : <>Try Demo <span aria-hidden="true">↗</span></>}
+                {opening ? "Opening Demo..." : <>Try Demo <span aria-hidden="true">↗</span></>}
               </button>
             ) : (
               <button type="button" className="portfolio-demo-link" disabled>
@@ -622,7 +631,8 @@ useEffect(() => {
           </div>
 
         </article>
-      ))}
+        );
+      })}
 
     </div>
 
@@ -680,10 +690,16 @@ useEffect(() => {
   <>
     <ScrollToTop />
     <ChatWidget />
-    {posDemoLoading ? (
-      <PosDemoLoading setPhase={setPosDemoPhase} />
-    ) : posDemoOpen ? (
-      <PosDemo onClose={closePosDemo} />
+    {demoState.phase === "loading" ? (
+      <ProjectDemoLoading
+        kind={demoState.kind}
+        setDemoState={setDemoState}
+        onCancel={closeProjectDemo}
+      />
+    ) : demoState.phase === "open" ? (
+      demoState.kind === "inventory"
+        ? <InventoryDemo onClose={closeProjectDemo} />
+        : <PosDemo onClose={closeProjectDemo} />
     ) : null}
   </>
 )}
