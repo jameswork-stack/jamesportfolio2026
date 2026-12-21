@@ -9,6 +9,7 @@ import ChatWidget from "./ChatWidget";
 import ScrollToTop from "./ScrollToTop";
 import PosDemo from "./PosDemo";
 import InventoryDemo from "./InventoryDemo";
+import BusinessDashboardDemo from "./BusinessDashboardDemo";
 
 import {
   ShoppingCart,
@@ -155,11 +156,13 @@ function getProjectDemo(title) {
   const normalized = String(title).trim();
   if (/^(point of sale( system)?|pos( system)?)$/i.test(normalized)) return "pos";
   if (/^inventory manage(?:ment)?(?: system)?$/i.test(normalized)) return "inventory";
+  if (/^business dashboard(?: system)?$/i.test(normalized)) return "dashboard";
   return null;
 }
 
 function ProjectDemoLoading({ kind, setDemoState, onCancel }) {
-  const Icon = kind === "inventory" ? Package : ShoppingCart;
+  const Icon = kind === "dashboard" ? LayoutDashboard : kind === "inventory" ? Package : ShoppingCart;
+  const title = kind === "dashboard" ? "Opening Business Dashboard" : kind === "inventory" ? "Opening Inventory Demo" : "Opening POS Demo";
   const loaderRef = useRef(null);
 
   useEffect(() => {
@@ -195,7 +198,7 @@ function ProjectDemoLoading({ kind, setDemoState, onCancel }) {
           <div className="pos-demo-loader-ring" />
           <Icon size={28} strokeWidth={1.7} />
         </div>
-        <h2 id="pos-demo-loader-title">{kind === "inventory" ? "Opening Inventory Demo" : "Opening POS Demo"}</h2>
+        <h2 id="pos-demo-loader-title">{title}</h2>
         <p>Please wait a moment...</p>
         <div className="pos-demo-loader-progress" aria-hidden="true">
           <span />
@@ -697,9 +700,11 @@ useEffect(() => {
         onCancel={closeProjectDemo}
       />
     ) : demoState.phase === "open" ? (
-      demoState.kind === "inventory"
-        ? <InventoryDemo onClose={closeProjectDemo} />
-        : <PosDemo onClose={closeProjectDemo} />
+      demoState.kind === "dashboard"
+        ? <BusinessDashboardDemo onClose={closeProjectDemo} />
+        : demoState.kind === "inventory"
+          ? <InventoryDemo onClose={closeProjectDemo} />
+          : <PosDemo onClose={closeProjectDemo} />
     ) : null}
   </>
 )}
